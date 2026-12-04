@@ -109,6 +109,79 @@ public class Scheduler
 
         CalculateStatistics(processes, time, busyTime, writer);
     }
+    public static void RoundRobin(List<Process> processes, int quantum)
+    {
+        if (quantum <= 0)
+            throw new ArgumentException("Quantum must be positive.");
+
+        Queue<Process> readyQueue = new Queue<Process>();
+
+        Process? currentProcess = null;
+
+        int time = 0;
+        int completed = 0;
+        int busyTime = 0;
+        int quantumUsed = 0;
+
+        using StreamWriter writer =
+            new StreamWriter("MehemmedTeam_RR.txt");
+
+        while (completed < processes.Count)
+        {
+
+            foreach (Process p in processes)
+            {
+                if (p.ArrivalTime == time)
+                {
+                    readyQueue.Enqueue(p);
+                }
+            }
+
+
+            if (currentProcess != null && quantumUsed == quantum)
+            {
+                readyQueue.Enqueue(currentProcess);
+                currentProcess = null;
+            }
+
+
+            if (currentProcess == null && readyQueue.Count > 0)
+            {
+                currentProcess = readyQueue.Dequeue();
+                quantumUsed = 0;
+            }
+
+
+            if (currentProcess != null)
+            {
+                writer.WriteLine(
+                    $"time {time}: running process: {currentProcess.Id}"
+                );
+
+                currentProcess.RemainingTime--;
+                busyTime++;
+                quantumUsed++;
+
+
+                if (currentProcess.RemainingTime == 0)
+                {
+                    currentProcess.CompletionTime = time + 1;
+
+                    completed++;
+                    currentProcess = null;
+                    quantumUsed = 0;
+                }
+            }
+            else
+            {
+                writer.WriteLine($"time {time}: idle");
+            }
+
+            time++;
+        }
+
+        CalculateStatistics(processes, time, busyTime, writer);
+    }
     public static void CalculateStatistics(
         List<Process> processes,
         int totalTime,
