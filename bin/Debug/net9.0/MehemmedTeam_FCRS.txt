@@ -1,0 +1,11 @@
+time 0: running process: 1
+time 1: running process: 1
+time 2: running process: 3
+time 3: running process: 3
+time 4: running process: 4
+time 5: running process: 4
+time 6: running process: 2
+
+Average waiting time: 2,00
+Average turnaround time: 3,75
+Average CPU usage: 100,00 %
